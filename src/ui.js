@@ -1,5 +1,126 @@
 import { LANGUAGES } from "./rose/data/languages";
 
+const RU_NAMES = {
+  "English": "Английский",
+  "Hindi": "Хинди",
+  "Bengali": "Бенгальский",
+  "Korean": "Корейский",
+  "Japanese": "Японский",
+  "Chinese (Simplified)": "Китайский (упрощённый)",
+  "Spanish": "Испанский",
+  "French": "Французский",
+  "German": "Немецкий",
+  "Italian": "Итальянский",
+  "Portuguese": "Португальский",
+  "Russian": "Русский",
+  "Arabic": "Арабский",
+  "Urdu": "Урду",
+  "Persian": "Персидский",
+  "Hebrew": "Иврит",
+  "Turkish": "Турецкий",
+  "Greek": "Греческий",
+  "Dutch": "Нидерландский",
+  "Polish": "Польский",
+  "Czech": "Чешский",
+  "Romanian": "Румынский",
+  "Swedish": "Шведский",
+  "Norwegian": "Норвежский",
+  "Danish": "Датский",
+  "Finnish": "Финский",
+  "Icelandic": "Исландский",
+  "Irish": "Ирландский",
+  "Scottish Gaelic": "Шотландский гэльский",
+  "Welsh": "Валлийский",
+  "Catalan": "Каталанский",
+  "Basque": "Баскский",
+  "Esperanto": "Эсперанто",
+  "Sanskrit": "Санскрит",
+  "Nepali": "Непальский",
+  "Tamil": "Тамильский",
+  "Telugu": "Телугу",
+  "Malayalam": "Малаялам",
+  "Kannada": "Каннада",
+  "Odia": "Одия",
+  "Punjabi": "Панджаби",
+  "Gujarati": "Гуджарати",
+  "Georgian": "Грузинский",
+  "Armenian": "Армянский",
+  "Amharic": "Амхарский",
+  "Thai": "Тайский",
+  "Vietnamese": "Вьетнамский",
+  "Indonesian": "Индонезийский",
+  "Malay": "Малайский",
+  "Filipino": "Филиппинский",
+  "Sundanese": "Сунданский",
+  "Cebuano": "Себуанский",
+  "Swahili": "Суахили",
+  "Zulu": "Зулусский",
+  "Ukrainian": "Украинский",
+  "Bulgarian": "Болгарский",
+  "Serbian": "Сербский",
+  "Croatian": "Хорватский",
+  "Uzbek": "Узбекский",
+  "Kazakh": "Казахский",
+  "Khmer": "Кхмерский",
+  "Lao": "Лаосский",
+  "Burmese": "Бирманский",
+  "Hawaiian": "Гавайский",
+  "Maori": "Маори",
+  "Samoan": "Самоанский",
+  "Tongan": "Тонганский",
+  "Guarani": "Гуарани",
+  "Quechua": "Кечуа",
+  "Haitian Creole": "Гаитянский креольский",
+  "Chinese (Traditional)": "Китайский (традиционный)",
+  "Cantonese": "Кантонский",
+  "Marathi": "Маратхи",
+  "Assamese": "Ассамский",
+  "Sinhala": "Сингальский",
+  "Pashto": "Пушту",
+  "Sindhi": "Синдхи",
+  "Uyghur": "Уйгурский",
+  "Kurdish (Sorani)": "Курдский (сорани)",
+  "Kurdish (Kurmanji)": "Курдский (курманджи)",
+  "Yiddish": "Идиш",
+  "Belarusian": "Белорусский",
+  "Macedonian": "Македонский",
+  "Kyrgyz": "Киргизский",
+  "Tajik": "Таджикский",
+  "Mongolian": "Монгольский",
+  "Hungarian": "Венгерский",
+  "Slovak": "Словацкий",
+  "Slovenian": "Словенский",
+  "Estonian": "Эстонский",
+  "Latvian": "Латышский",
+  "Lithuanian": "Литовский",
+  "Albanian": "Албанский",
+  "Maltese": "Мальтийский",
+  "Luxembourgish": "Люксембургский",
+  "Afrikaans": "Африкаанс",
+  "Breton": "Бретонский",
+  "Galician": "Галисийский",
+  "Corsican": "Корсиканский",
+  "Frisian": "Фризский",
+  "Azerbaijani": "Азербайджанский",
+  "Turkmen": "Туркменский",
+  "Tatar": "Татарский",
+  "Yoruba": "Йоруба",
+  "Igbo": "Игбо",
+  "Hausa": "Хауса",
+  "Somali": "Сомалийский",
+  "Oromo": "Оромо",
+  "Tigrinya": "Тигринья",
+  "Malagasy": "Малагасийский",
+  "Xhosa": "Коса",
+  "Shona": "Шона",
+  "Kinyarwanda": "Киньяруанда",
+  "Luganda": "Луганда",
+  "Chichewa": "Чичева",
+  "Lingala": "Лингала",
+  "Fijian": "Фиджийский"
+};
+export const languageName = (name) => RU_NAMES[name] || name;
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const pad = (s, n) => (s.length >= n ? s.slice(0, n) : s + " ".repeat(n - s.length));
@@ -35,7 +156,7 @@ const VISIBLE_LINES = 9;
 let lastLogKey = "";
 
 export function updateUI(t, snap, duration, extra) {
-  $("sent").textContent = snap.sentenceCount.toLocaleString("en-US");
+  $("sent").textContent = snap.sentenceCount.toLocaleString("ru-RU");
   $("langs").textContent = String(snap.languageCount);
 
   // phase chips: reached = on, latest reached = now
@@ -56,8 +177,8 @@ export function updateUI(t, snap, duration, extra) {
   // language spotlight card
   const spot = $("spot");
   if (extra.spot && extra.spot.alpha > 0.001) {
-    if ($("spotLang").textContent !== extra.spot.name) {
-      $("spotLang").textContent = extra.spot.name;
+    if ($("spotLang").textContent !== languageName(extra.spot.name)) {
+      $("spotLang").textContent = languageName(extra.spot.name);
       $("spotNative").textContent = extra.spot.phrase;
       $("spotNative").style.fontFamily = extra.spot.fontFamily;
       $("spotNative").dir = extra.spot.rtl ? "rtl" : "ltr";
@@ -66,7 +187,8 @@ export function updateUI(t, snap, duration, extra) {
     spot.style.transform = `translateY(${(1 - extra.spot.alpha) * 12}px)`;
   } else spot.style.opacity = "0";
 
-  // terminal
+  // The technical log is not displayed in the greeting.
+  if (!document.body.classList.contains("technical")) return;
   let n = 0;
   while (n < LOG.length && LOG[n][0] <= t) n++;
   const blink = Math.floor(t * 2) % 2 === 0;
