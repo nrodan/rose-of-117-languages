@@ -35,7 +35,7 @@ async function ensureFontsLoaded(languages: LanguageEntry[]): Promise<void> {
 
   // Also load UI fonts
   loadPromises.push(
-    document.fonts.load('italic 400 32px "Cormorant Garamond"', 'мне нравится, что среди стольких людей я встретил именно тебя').catch(() => undefined),
+    document.fonts.load('italic 400 32px "Cormorant Garamond"', 'я рад, что наконец-то тебя встретил').catch(() => undefined),
     document.fonts.load('400 16px "JetBrains Mono"', '0123456789').catch(() => undefined)
   );
 
