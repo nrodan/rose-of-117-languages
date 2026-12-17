@@ -181,6 +181,14 @@ async function init() {
 
   const setFov = (fov) => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
   const fovAt = (t) => 30 + 12 * smooth(6.0, 9.0, t) - 8 * smooth(SPOT_END, SPOT_END + 2.5, t) + (FULL ? 4 : 0);
+  // The original close-up distance was tuned for a 688×1248 portrait viewport.
+  // On tall phones the horizontal field of view is narrower, so pull the camera back.
+  const spotDistance = (spot, fov) => {
+    const referenceAspect = 688 / 1248;
+    const aspectScale = Math.max(1, (referenceAspect / camera.aspect) * 1.1);
+    const fovScale = Math.tan(THREE.MathUtils.degToRad(21)) / Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    return spot.frame * aspectScale * fovScale;
+  };
   const roseRotAt = (t) => (t >= 16.5 ? (t - 16.5) * 0.068 : Math.sin(t * 0.25) * 0.03);
 
   function setUniforms(t, snap) {
@@ -209,7 +217,7 @@ async function init() {
       const local = clamp01((t - s.start) / SPOT_DUR);
       s.mesh.getWorldPosition(wp);
       wn.copy(s.normal).transformDirection(roseGroup.matrixWorld);
-      const dist = s.frame * (1.12 - 0.2 * smooth(0, 1, local));
+      const dist = spotDistance(s, fovAt(t)) * (1.12 - 0.2 * smooth(0, 1, local));
       desiredPos.copy(wp).addScaledVector(wn, dist).add(new THREE.Vector3(0, 0.04, 0));
       desiredTarget.copy(wp);
       follow = 3.6;
@@ -350,7 +358,7 @@ async function init() {
     s.mesh.material.opacity = 0;
     s.mesh.getWorldPosition(wp);
     wn.copy(s.normal).transformDirection(roseGroup.matrixWorld);
-    flyTo(wp.clone().addScaledVector(wn, s.frame * 1.05).add(new THREE.Vector3(0, 0.04, 0)), wp.clone());
+    flyTo(wp.clone().addScaledVector(wn, spotDistance(s, camera.fov) * 1.05).add(new THREE.Vector3(0, 0.04, 0)), wp.clone());
     ui.results.innerHTML = "";
     ui.q.value = languageName(s.lang.name);
     ui.q.blur();
