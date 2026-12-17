@@ -256,6 +256,7 @@ async function init() {
   let mode = "intro"; // intro | explore
   let start = performance.now();
   let quoteFade = 1;
+  let quoteFadeStart = null;
   const settledSnap = evaluateTimeline(ROSE_END);
   let focus = null;        // spot currently focused in explore mode
   let flying = false;
@@ -283,6 +284,8 @@ async function init() {
     camera.lookAt(l0);
     sampleCameraCurve(ROSE_END, desiredPos, desiredTarget);
     flyTo(desiredPos, desiredTarget);
+    quoteFade = 1;
+    quoteFadeStart = performance.now();
     document.body.classList.add("exploring");
     // Keep the mobile keyboard closed until the viewer chooses to search.
   }
@@ -296,6 +299,7 @@ async function init() {
     start = performance.now();
     lastT = null;
     quoteFade = 1;
+    quoteFadeStart = null;
   }
 
   function flyTo(pos, target) {
@@ -346,7 +350,12 @@ async function init() {
       ? hits.map(({ l, i }, k) => `<button data-i="${i}" class="${k === active ? "act" : ""}"><span>${languageName(l.name)}</span><em style="font-family:${l.fontFamily.replace(/"/g, "'")}" dir="${l.rtl ? "rtl" : "ltr"}">${l.phrase}</em></button>`).join("")
       : `<div class="none">Язык не найден</div>`;
   }
-  ui.q.addEventListener("input", () => { active = 0; renderResults(); });
+  ui.q.addEventListener("input", () => {
+    // Editing or clearing the search cancels the previous language spotlight.
+    if (focus) overview();
+    active = 0;
+    renderResults();
+  });
   ui.q.addEventListener("focus", renderResults);
   ui.q.addEventListener("keydown", (e) => {
     const btns = [...ui.results.querySelectorAll("button")];
@@ -392,6 +401,11 @@ async function init() {
     }
     if (mode === "explore") {
       const t = DURATION + (now - start) / 1000; // keeps the shader shimmer alive
+      // Hold the closing message briefly, then fade it away as the interactive rose takes over.
+      if (quoteFadeStart !== null) {
+        const sinceExplore = (now - quoteFadeStart) / 1000;
+        quoteFade = 1 - smooth(1.2, 2.35, sinceExplore);
+      }
       setUniforms(t, settledSnap);
       if (flying) {
         const k = 1 - Math.exp(-dt * 3.2);
