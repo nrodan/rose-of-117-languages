@@ -440,7 +440,7 @@ export function buildRoseGeometryBuffers(
   // =========================================================================
   // 1. 52 SCULPTED ROSE PETALS (19,200 instances, Fibonacci 137.508°)
   // =========================================================================
-  const NUM_PETALS = 52;
+  const NUM_PETALS = 64;
   const GOLDEN_ANGLE = 137.50776405 * (Math.PI / 180);
   const petalSpecs: PetalSpec[] = [];
   const petalWeights: number[] = [];
@@ -449,21 +449,21 @@ export function buildRoseGeometryBuffers(
     const t = i / (NUM_PETALS - 1);
     const angle = i * GOLDEN_ANGLE;
 
-    const baseRadius = lerp(0.04, 0.40, Math.pow(t, 1.15));
+    const baseRadius = lerp(0.035, 0.36, Math.pow(t, 1.15));
     // Step baseY cleanly so petals cradle upward like a sculptural rose chalice
-    const baseY = lerp(0.16, -0.12, Math.pow(t, 0.88));
-    const width = lerp(0.46, 1.62, Math.pow(t, 0.66));
-    const height = lerp(1.02, 1.78, Math.pow(t, 0.56));
+    const baseY = lerp(0.20, -0.24, Math.pow(t, 0.88));
+    const width = lerp(0.40, 1.45, Math.pow(t, 0.66));
+    const height = lerp(1.12, 1.95, Math.pow(t, 0.56));
 
-    const budTilt = lerp(0.08, 0.30, t);
+    const budTilt = lerp(0.08, 0.28, t);
     // Upward-cupped garden rose proportions: inner spiral (0.12..0.38), mid-crown (0.40..0.72), outer petals (0.74..0.98 rad = 56 deg!)
-    const bloomTilt = lerp(0.14, 0.86, Math.pow(t, 0.86));
-    const cupDepth = lerp(0.18, 0.34, Math.sin(t * Math.PI * 0.85));
-    const curlBack = lerp(0.03, 0.20, smoothstep(0.25, 1.0, t));
-    const cornerCurl = lerp(0.01, 0.13, smoothstep(0.30, 1.0, t));
+    const bloomTilt = lerp(0.12, 0.70, Math.pow(t, 0.86));
+    const cupDepth = lerp(0.20, 0.42, Math.sin(t * Math.PI * 0.85));
+    const curlBack = lerp(0.02, 0.16, smoothstep(0.25, 1.0, t));
+    const cornerCurl = lerp(0.01, 0.11, smoothstep(0.30, 1.0, t));
     const ruffleFreq = lerp(0.8, 1.25, t);
-    const ruffleAmp = lerp(0.004, 0.022, smoothstep(0.35, 1.0, t));
-    const spiralTwist = lerp(0.68, 0.08, smoothstep(0.0, 0.42, t));
+    const ruffleAmp = lerp(0.005, 0.025, smoothstep(0.35, 1.0, t));
+    const spiralTwist = lerp(0.95, 0.06, smoothstep(0.0, 0.42, t));
     const asymBias = (rand() - 0.5) * 1.0;
 
     const spec: PetalSpec = {
@@ -486,7 +486,7 @@ export function buildRoseGeometryBuffers(
       seed: rand(),
     };
     petalSpecs.push(spec);
-    petalWeights.push((0.60 - 0.10 * t) * width * height);
+    petalWeights.push((0.62 - 0.08 * t) * width * height);
   }
 
   const totalWeight = petalWeights.reduce((a, b) => a + b, 0);
@@ -508,7 +508,7 @@ export function buildRoseGeometryBuffers(
     const petalCohesiveDelay = ((NUM_PETALS - 1 - pIdx) / (NUM_PETALS - 1)) * 0.78;
 
     // Reserve ~16% of instances on each petal to trace its crisp luminous perimeter contour!
-    const rimCount = Math.max(16, Math.round(count * 0.14));
+    const rimCount = Math.max(12, Math.round(count * 0.08));
     const bodyCount = count - rimCount;
 
     const addPetalInstance = (u: number, v: number, isRim: boolean) => {
@@ -553,11 +553,11 @@ export function buildRoseGeometryBuffers(
           .lerp(C_RICH_ROSE, 0.38 + 0.62 * vShadow)
           .lerp(C_PASTEL_PINK, (0.42 + 0.58 * outT) * vShadow)
           .lerp(C_PEACH_BLUSH, edgeRim * 0.78)
-          .lerp(C_WHITE_ROSE, isRim ? 0.65 * outT : smoothstep(0.84, 1.0, v) * outT * 0.48);
+          .lerp(C_WHITE_ROSE, isRim ? 0.40 * outT : smoothstep(0.84, 1.0, v) * outT * 0.30);
       }
 
       if (isRim) {
-        tmpColor.lerp(tLayer < 0.32 ? C_PASTEL_PINK : C_WHITE_ROSE, 0.38 + 0.35 * tLayer);
+        tmpColor.lerp(tLayer < 0.32 ? C_PASTEL_PINK : C_WHITE_ROSE, 0.20 + 0.22 * tLayer);
       }
 
       tmpBudCol
@@ -566,8 +566,8 @@ export function buildRoseGeometryBuffers(
         .lerp(C_BUD_LIGHT_NEON, edgeRim * 0.62);
 
       const baseQScale = isRim
-        ? lerp(0.030, 0.044, tLayer) * (0.9 + 0.2 * rand())
-        : lerp(0.036, 0.052, tLayer) * (0.85 + 0.3 * rand());
+        ? lerp(0.032, 0.046, tLayer) * (0.9 + 0.2 * rand())
+        : lerp(0.041, 0.058, tLayer) * (0.85 + 0.3 * rand());
 
       const isCoreSeed = tLayer < 0.25 && rand() < 0.55;
       const gDelay = isCoreSeed ? rand() * 0.08 : lerp(0.06, 0.76, Math.pow(rand(), 0.9));
