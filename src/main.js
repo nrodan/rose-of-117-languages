@@ -14,7 +14,7 @@ import { createLanguageTextAtlas } from "./rose/graphics/textAtlas";
 import { buildRoseGeometryBuffers, PART_PETAL } from "./rose/graphics/roseGeometry";
 import { createRoseMaterial } from "./rose/graphics/roseShaders";
 import { evaluateTimeline, sampleCameraCurve } from "./rose/graphics/timeline";
-import { updateUI, buildLog } from "./ui.js";
+import { updateUI, buildLog, languageName } from "./ui.js";
 
 // ---------------------------------------------------------------- timeline
 // 0 → 20s    bud, stem, bloom, macro and orbit
@@ -352,7 +352,7 @@ async function init() {
     wn.copy(s.normal).transformDirection(roseGroup.matrixWorld);
     flyTo(wp.clone().addScaledVector(wn, s.frame * 1.05).add(new THREE.Vector3(0, 0.04, 0)), wp.clone());
     ui.results.innerHTML = "";
-    ui.q.value = s.lang.name;
+    ui.q.value = languageName(s.lang.name);
     ui.q.blur();
   }
 
@@ -362,13 +362,13 @@ async function init() {
     const q = fold(ui.q.value.trim());
     if (!q) { ui.results.innerHTML = ""; return; }
     const hits = LANGUAGES.map((l, i) => ({ l, i }))
-      .filter(({ l }) => fold(l.name).includes(q) || fold(l.phrase).includes(q))
+      .filter(({ l }) => fold(l.name).includes(q) || fold(languageName(l.name)).includes(q) || fold(l.phrase).includes(q))
       .sort((a, b) => fold(a.l.name).indexOf(q) - fold(b.l.name).indexOf(q))
       .slice(0, 7);
     active = Math.min(active, Math.max(0, hits.length - 1));
     ui.results.innerHTML = hits.length
-      ? hits.map(({ l, i }, k) => `<button data-i="${i}" class="${k === active ? "act" : ""}"><span>${l.name}</span><em style="font-family:${l.fontFamily.replace(/"/g, "'")}" dir="${l.rtl ? "rtl" : "ltr"}">${l.phrase}</em></button>`).join("")
-      : `<div class="none">no language found</div>`;
+      ? hits.map(({ l, i }, k) => `<button data-i="${i}" class="${k === active ? "act" : ""}"><span>${languageName(l.name)}</span><em style="font-family:${l.fontFamily.replace(/"/g, "'")}" dir="${l.rtl ? "rtl" : "ltr"}">${l.phrase}</em></button>`).join("")
+      : `<div class="none">Язык не найден</div>`;
   }
   ui.q.addEventListener("input", () => { active = 0; renderResults(); });
   ui.q.addEventListener("focus", renderResults);
@@ -380,7 +380,7 @@ async function init() {
     else if (e.key === "Escape") { ui.q.value = ""; ui.results.innerHTML = ""; ui.q.blur(); overview(); }
     e.stopPropagation();
   });
-  ui.results.addEventListener("mousedown", (e) => {
+  ui.results.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b) { e.preventDefault(); focusLanguage(+b.dataset.i); }
   });
@@ -388,7 +388,10 @@ async function init() {
   ui.skip.addEventListener("click", enterExplore);
   ui.replay.addEventListener("click", replay);
   ui.overview.addEventListener("click", overview);
-  ui.fs.addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
+  if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) ui.fs.hidden = true;
+  ui.fs.addEventListener("click", async () => {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { /* Fullscreen is optional in embedded browsers. */ }
+  });
   window.addEventListener("keydown", (e) => {
     if (e.target === ui.q) return;
     if (e.code === "Space") { e.preventDefault(); replay(); }
