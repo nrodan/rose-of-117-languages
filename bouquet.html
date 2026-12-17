@@ -3,20 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4e8e8" />
-  <meta name="description" content="Нежный букет роз." />
-  <title>Букет роз</title>
+  <meta name="theme-color" content="#08060b" />
+  <meta name="description" content="Букет из роз, собранных из слов на 117 языках." />
+  <title>для тебя</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Armenian:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Hebrew:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&family=Noto+Sans+Khmer:wght@400;500&family=Noto+Sans+Lao:wght@400;500&family=Noto+Sans+Malayalam:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&family=Noto+Sans+Oriya:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
 </head>
 <body class="bouquet-page">
   <main class="bouquet-stage">
-    <canvas id="bouquet-canvas" aria-label="Интерактивный объёмный букет роз"></canvas>
-    <div class="bouquet-wordmark" aria-hidden="true">розы</div>
-    <div class="bouquet-bottom">
+    <canvas id="bouquet-gl" aria-label="Букет роз, собранных из слов на 117 языках"></canvas>
+    <div class="bouquet-heading">для тебя</div>
+    <div class="bouquet-loading" id="bouquet-loading">собираю букет…</div>
+    <div class="bouquet-quote" id="bouquet-quote">
+      мне нравится, что среди стольких людей<br />
+      я встретил именно тебя.<br />
+      <span>достаточно было взгляда.</span>
+    </div>
+    <div class="bouquet-footer">
       <span class="bouquet-hint">проведи, чтобы рассмотреть</span>
-      <button class="bouquet-reset" id="bouquet-reset" type="button" aria-label="Вернуть букет в исходное положение" title="Вернуть в исходное положение">↺</button>
+      <button id="bouquet-replay" type="button" aria-label="Посмотреть, как букет расцветает" title="Повторить">↺</button>
     </div>
     <noscript>Для просмотра букета включи JavaScript.</noscript>
   </main>

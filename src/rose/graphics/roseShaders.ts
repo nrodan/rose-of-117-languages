@@ -172,6 +172,7 @@ export const ROSE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uBloomProgress;
   uniform float uMacroDim;
   uniform float uTime;
+  uniform vec3 uPetalTint;
 
   varying vec2 vUv;
   varying vec2 vUvFlip;
@@ -200,6 +201,7 @@ export const ROSE_FRAGMENT_SHADER = /* glsl */ `
     if (isPetal) {
       float matureBlend = smoothstep(0.08, 0.72, uBloomProgress);
       baseCol = mix(vBudColor, vColor, matureBlend);
+      baseCol *= uPetalTint;
 
       // Preserve rich glowing crimson spiral heart -> luminous blush on outer petals
       float coreDepth = mix(0.92, 1.06, smoothstep(0.0, 0.88, vLayerIndex));
@@ -226,10 +228,14 @@ export const ROSE_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-export function createRoseMaterial(atlasTexture: THREE.Texture): THREE.ShaderMaterial {
+export function createRoseMaterial(
+  atlasTexture: THREE.Texture,
+  petalTint: THREE.ColorRepresentation = '#ffffff'
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uAtlas: { value: atlasTexture },
+      uPetalTint: { value: new THREE.Color(petalTint) },
       uTime: { value: 0 },
       uGatherProgress: { value: 0 },
       uStemProgress: { value: 0 },

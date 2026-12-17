@@ -1,8 +1,8 @@
 :root {
-  color-scheme: light;
-  font-family: "Manrope", system-ui, sans-serif;
-  background: #f4e8e8;
-  color: #76545f;
+  color-scheme: dark;
+  font-family: "Noto Sans", system-ui, sans-serif;
+  background: #08060b;
+  color: #f5e8ee;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,8 +22,8 @@ html, body {
 
 body.bouquet-page {
   background:
-    radial-gradient(ellipse at 50% 43%, rgba(255, 250, 247, .96) 0%, rgba(250, 239, 237, .94) 38%, rgba(240, 222, 224, .96) 100%),
-    #f4e8e8;
+    radial-gradient(ellipse at 50% 43%, rgba(65, 27, 49, .36) 0%, rgba(20, 10, 20, .28) 42%, rgba(8, 6, 11, 1) 100%),
+    #08060b;
 }
 
 .bouquet-stage {
@@ -35,22 +35,9 @@ body.bouquet-page {
   isolation: isolate;
 }
 
-.bouquet-stage::before {
-  content: "";
+#bouquet-gl {
   position: absolute;
-  z-index: -1;
-  left: 50%;
-  bottom: 7%;
-  width: min(76vw, 560px);
-  height: min(15vw, 110px);
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(115, 67, 76, .16), rgba(115, 67, 76, 0) 70%);
-  filter: blur(18px);
-  pointer-events: none;
-}
-
-#bouquet-canvas {
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -58,80 +45,143 @@ body.bouquet-page {
   outline: none;
 }
 
-.bouquet-wordmark {
+.bouquet-heading {
   position: absolute;
-  top: max(26px, env(safe-area-inset-top));
+  z-index: 2;
+  top: max(24px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(128, 83, 96, .62);
+  color: rgba(255, 218, 231, .86);
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(22px, 3vw, 30px);
+  font-size: clamp(24px, 4vw, 34px);
   font-weight: 500;
-  letter-spacing: .18em;
-  text-transform: lowercase;
+  letter-spacing: .16em;
   pointer-events: none;
   user-select: none;
+  text-shadow: 0 0 24px rgba(235, 126, 166, .24);
 }
 
-.bouquet-bottom {
+.bouquet-loading {
   position: absolute;
+  z-index: 3;
   left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 218, 231, .72);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 21px;
+  letter-spacing: .06em;
+  pointer-events: none;
+  transition: opacity .7s ease;
+}
+
+.bouquet-loading.is-hidden {
+  opacity: 0;
+}
+
+.bouquet-quote {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+  width: min(90vw, 560px);
+  transform: translateX(-50%) translateY(10px);
+  color: rgba(255, 239, 245, .94);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(20px, 4.4vw, 31px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.28;
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .85), 0 0 28px rgba(238, 125, 167, .16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+
+.bouquet-quote span {
+  display: inline-block;
+  margin-top: .12em;
+  color: #f1b6cc;
+}
+
+.bouquet-quote.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.bouquet-footer {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 13px;
   white-space: nowrap;
-  color: rgba(117, 79, 91, .72);
+  color: rgba(226, 190, 205, .62);
   user-select: none;
 }
 
 .bouquet-hint {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .035em;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .07em;
+  opacity: 0;
+  transition: opacity .8s ease;
 }
 
-.bouquet-reset {
+body.bouquet-ready .bouquet-hint {
+  opacity: 1;
+}
+
+#bouquet-replay {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid rgba(143, 94, 108, .22);
+  border: 1px solid rgba(240, 174, 198, .25);
   border-radius: 50%;
-  background: rgba(255, 250, 248, .5);
-  color: #936b78;
-  font: 22px/1 "Manrope", sans-serif;
+  background: rgba(24, 12, 22, .58);
+  color: #f2c5d7;
+  font: 23px/1 "Noto Sans", sans-serif;
   cursor: pointer;
   transition: background .2s ease, transform .25s ease, border-color .2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.bouquet-reset:hover {
-  background: rgba(255, 255, 255, .82);
-  border-color: rgba(143, 94, 108, .4);
+#bouquet-replay:hover {
+  background: rgba(115, 46, 79, .52);
+  border-color: rgba(240, 174, 198, .55);
   transform: rotate(-35deg);
 }
 
-.bouquet-reset:focus-visible {
-  outline: 2px solid #b78394;
+#bouquet-replay:focus-visible {
+  outline: 2px solid #f2c5d7;
   outline-offset: 3px;
 }
 
 @media (max-width: 600px) {
-  .bouquet-wordmark {
+  .bouquet-heading {
     top: max(20px, env(safe-area-inset-top));
-    font-size: 23px;
+    font-size: 25px;
   }
-  .bouquet-bottom {
-    bottom: max(18px, env(safe-area-inset-bottom));
-    gap: 12px;
+
+  .bouquet-quote {
+    bottom: max(72px, calc(env(safe-area-inset-bottom) + 66px));
+    font-size: clamp(19px, 5vw, 25px);
+    width: calc(100% - 28px);
   }
-  .bouquet-hint { font-size: 10px; }
-  .bouquet-reset { width: 36px; height: 36px; }
+
+  .bouquet-hint {
+    font-size: 9px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bouquet-reset { transition: none; }
+  .bouquet-loading, .bouquet-quote, #bouquet-replay {
+    transition: none;
+  }
 }
