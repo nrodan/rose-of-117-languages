@@ -172,7 +172,7 @@ export function updateUI(t, snap, duration, extra) {
   // quote
   const q = extra.quote;
   $("quote").style.opacity = q.toFixed(3);
-  $("quote").style.transform = `translate(-50%, ${(1 - q) * 10}px)`;
+  $("quote").style.transform = `translateY(${(1 - q) * 10}px)`;
 
   // language spotlight card
   const spot = $("spot");
@@ -184,7 +184,7 @@ export function updateUI(t, snap, duration, extra) {
       $("spotNative").dir = extra.spot.rtl ? "rtl" : "ltr";
     }
     spot.style.opacity = extra.spot.alpha.toFixed(3);
-    spot.style.transform = `translate(-50%, ${(1 - extra.spot.alpha) * 12}px)`;
+    spot.style.transform = `translateY(${(1 - extra.spot.alpha) * 12}px)`;
   } else spot.style.opacity = "0";
 
   // The technical log is not displayed in the greeting.
