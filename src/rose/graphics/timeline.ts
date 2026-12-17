@@ -8,13 +8,13 @@ export interface PhaseInfo {
   startSec: number;
 }
 
-export const TOTAL_DURATION = 5.0;
+export const TOTAL_DURATION = 7.0;
 
 export const PHASES: PhaseInfo[] = [
   { id: 'bud', label: 'bud', startSec: 0.0 },
-  { id: 'stem', label: 'stem', startSec: 0.8 },
-  { id: 'bloom', label: 'bloom', startSec: 1.6 },
-  { id: 'quote', label: 'quote', startSec: 4.25 },
+  { id: 'stem', label: 'stem', startSec: 1.12 },
+  { id: 'bloom', label: 'bloom', startSec: 2.24 },
+  { id: 'quote', label: 'quote', startSec: 5.95 },
 ];
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -38,13 +38,13 @@ interface CameraKeyframe {
 }
 
 const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  // A compact five-second reveal: gather, stem, opening bloom, then a raised hero view.
+  // A relaxed seven-second reveal: gather, stem, opening bloom, then a raised hero view.
   { time: 0.0, pos: new THREE.Vector3(0.0, 0.75, 8.6), target: new THREE.Vector3(0.0, 0.58, 0.0) },
-  { time: 1.0, pos: new THREE.Vector3(0.18, 0.95, 7.3), target: new THREE.Vector3(0.0, 0.45, 0.0) },
-  { time: 2.0, pos: new THREE.Vector3(2.85, 4.15, 6.15), target: new THREE.Vector3(0.0, -0.35, 0.0) },
-  { time: 3.0, pos: new THREE.Vector3(-3.15, 3.15, 8.15), target: new THREE.Vector3(0.0, -0.62, 0.0) },
-  { time: 4.0, pos: new THREE.Vector3(3.05, 2.75, 8.45), target: new THREE.Vector3(0.0, -0.62, 0.0) },
-  { time: 5.0, pos: new THREE.Vector3(0.0, 5.1, 9.8), target: new THREE.Vector3(0.0, -0.65, 0.0) },
+  { time: 1.4, pos: new THREE.Vector3(0.18, 0.95, 7.3), target: new THREE.Vector3(0.0, 0.45, 0.0) },
+  { time: 2.8, pos: new THREE.Vector3(2.85, 4.15, 6.15), target: new THREE.Vector3(0.0, -0.35, 0.0) },
+  { time: 4.2, pos: new THREE.Vector3(-3.15, 3.15, 8.15), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 5.6, pos: new THREE.Vector3(3.05, 2.75, 8.45), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 7.0, pos: new THREE.Vector3(0.0, 5.1, 9.8), target: new THREE.Vector3(0.0, -0.65, 0.0) },
 ];
 
 const posCurve = new THREE.CatmullRomCurve3(
@@ -62,7 +62,7 @@ const targetCurve = new THREE.CatmullRomCurve3(
 );
 
 /**
- * Maps elapsed seconds [0..5] to normalized curve parameter u [0..1]
+ * Maps elapsed seconds [0..7] to normalized curve parameter u [0..1]
  * matching the exact keyframe timestamps smoothly.
  */
 function timeToCurveU(elapsed: number): number {
@@ -100,33 +100,33 @@ export function evaluateTimeline(elapsedRaw: number): TimelineSnapshot {
   const progress = elapsed / TOTAL_DURATION;
 
   let activePhase: PhaseId = 'bud';
-  if (elapsed >= 4.25) activePhase = 'quote';
-  else if (elapsed >= 1.6) activePhase = 'bloom';
-  else if (elapsed >= 0.8) activePhase = 'stem';
+  if (elapsed >= 5.95) activePhase = 'quote';
+  else if (elapsed >= 2.24) activePhase = 'bloom';
+  else if (elapsed >= 1.12) activePhase = 'stem';
 
-  // Five-second reveal: the words gather first, the stem follows, then the petals
+  // Seven-second reveal: the words gather first, the stem follows, then the petals
   // open from the outside inward and settle into the finished rose.
-  const gatherProgress = 0.12 + 0.88 * quintic(elapsed / 1.35);
-  const stemProgress = quintic((elapsed - 0.55) / 1.8);
-  const bloomProgress = quintic((elapsed - 1.45) / 2.8);
+  const gatherProgress = 0.12 + 0.88 * quintic(elapsed / 1.89);
+  const stemProgress = quintic((elapsed - 0.77) / 2.52);
+  const bloomProgress = quintic((elapsed - 2.03) / 3.92);
 
   // Keep the rose evenly illuminated; there is no macro typography pass.
   const macroDim = 0.0;
 
   // Let the counters finish with the flower rather than stretching the intro.
   let sentenceCount = 0;
-  if (elapsed <= 1.8) {
-    sentenceCount = Math.round(20500 * Math.pow(smoothstep(0.0, 1.8, elapsed), 0.78));
-  } else if (elapsed <= 2.6) {
-    sentenceCount = Math.round(20500 + (22186 - 20500) * smoothstep(1.8, 2.6, elapsed));
+  if (elapsed <= 2.52) {
+    sentenceCount = Math.round(20500 * Math.pow(smoothstep(0.0, 2.52, elapsed), 0.78));
+  } else if (elapsed <= 3.64) {
+    sentenceCount = Math.round(20500 + (22186 - 20500) * smoothstep(2.52, 3.64, elapsed));
   } else {
     sentenceCount = 22186;
   }
 
-  const languageCount = elapsed <= 0.05 ? 1 : Math.min(117, Math.round(1 + 116 * smoothstep(0.05, 1.6, elapsed)));
+  const languageCount = elapsed <= 0.07 ? 1 : Math.min(117, Math.round(1 + 116 * smoothstep(0.07, 2.24, elapsed)));
 
   // The final message appears as the rose finishes opening.
-  const quoteOpacity = smoothstep(4.25, 5.0, elapsed);
+  const quoteOpacity = smoothstep(5.95, 7.0, elapsed);
 
   return {
     elapsed,
