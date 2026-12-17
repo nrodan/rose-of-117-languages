@@ -90,8 +90,8 @@ const C_WHITE_ROSE = new THREE.Color('#fff0f5');
 
 // Early bud neon-magenta/hot-pink palette
 const C_BUD_NEON_DEEP = new THREE.Color('#8f114b');
-const C_BUD_HOT_PINK = new THREE.Color('#f74799');
-const C_BUD_LIGHT_NEON = new THREE.Color('#ff85c0');
+const C_BUD_HOT_PINK = new THREE.Color('#df5a8b');
+const C_BUD_LIGHT_NEON = new THREE.Color('#f5a0bd');
 
 // Stem, calyx & leaf bioluminescent emerald/mint palette
 const C_GREEN_DEEP = new THREE.Color('#065f46');
@@ -135,7 +135,7 @@ function evalPetalSurface(
   const absU = Math.abs(u);
 
   // Bud tapers gracefully to a pointed spiral crown; bloom flares into broad obovate rose petal
-  const budWidthProfile = Math.sin(clamp(v, 0.04, 0.99) * Math.PI * 0.9) * (1.0 - 0.36 * v);
+  const budWidthProfile = Math.sin(clamp(v, 0.04, 0.99) * Math.PI * 0.9) * (1.0 - 0.50 * v);
   const bloomWidthProfile =
     Math.pow(Math.sin(clamp(v, 0.02, 1.0) * Math.PI * 0.74), 0.68) *
     (0.32 + 0.78 * smoothstep(0.0, 0.5, v));
@@ -151,14 +151,14 @@ function evalPetalSurface(
     spec.ruffleAmp *
     ruffleFactor;
 
-  const halfW = spec.width * 0.5 * widthProfile * lerp(0.52, 1.0, openAmount);
+  const halfW = spec.width * 0.5 * widthProfile * lerp(0.46, 1.0, openAmount);
   // Subtle organic asymmetry so petals feel grown, not stamped
   const localX = u * halfW + spec.asymBias * Math.sin(v * Math.PI) * 0.06 * openAmount;
 
   // Tapered teardrop rosebud closure
-  const budBelly = Math.sin(v * Math.PI) * (0.14 + 0.11 * spec.layerNorm);
-  const budConverge = -Math.pow(v, 1.52) * (0.38 + 0.34 * spec.layerNorm);
-  const budShape = (1.0 - openAmount) * (budBelly + budConverge - 0.09 * absU * absU * v);
+  const budBelly = Math.sin(v * Math.PI) * (0.15 + 0.10 * spec.layerNorm);
+  const budConverge = -Math.pow(v, 1.52) * (0.48 + 0.36 * spec.layerNorm);
+  const budShape = (1.0 - openAmount) * (budBelly + budConverge - 0.11 * absU * absU * v);
 
   // Deep spoon-shaped bowl across width & length
   const cup = -spec.cupDepth * (1.0 - u * u * 0.85) * Math.sin(v * Math.PI * 0.88);
@@ -449,22 +449,22 @@ export function buildRoseGeometryBuffers(
     const t = i / (NUM_PETALS - 1);
     const angle = i * GOLDEN_ANGLE;
 
-    const baseRadius = lerp(0.04, 0.46, Math.pow(t, 1.15));
+    const baseRadius = lerp(0.04, 0.40, Math.pow(t, 1.15));
     // Step baseY cleanly so petals cradle upward like a sculptural rose chalice
-    const baseY = lerp(0.16, -0.16, Math.pow(t, 0.88));
-    const width = lerp(0.44, 1.78, Math.pow(t, 0.66));
-    const height = lerp(1.02, 1.88, Math.pow(t, 0.56));
+    const baseY = lerp(0.16, -0.12, Math.pow(t, 0.88));
+    const width = lerp(0.46, 1.62, Math.pow(t, 0.66));
+    const height = lerp(1.02, 1.78, Math.pow(t, 0.56));
 
-    const budTilt = lerp(0.04, 0.22, t);
+    const budTilt = lerp(0.08, 0.30, t);
     // Upward-cupped garden rose proportions: inner spiral (0.12..0.38), mid-crown (0.40..0.72), outer petals (0.74..0.98 rad = 56 deg!)
-    const bloomTilt = lerp(0.12, 0.98, Math.pow(t, 0.86));
-    const cupDepth = lerp(0.16, 0.30, Math.sin(t * Math.PI * 0.85));
-    const curlBack = lerp(0.03, 0.24, smoothstep(0.25, 1.0, t));
-    const cornerCurl = lerp(0.01, 0.16, smoothstep(0.30, 1.0, t));
-    const ruffleFreq = lerp(0.8, 1.4, t);
-    const ruffleAmp = lerp(0.005, 0.028, smoothstep(0.35, 1.0, t));
-    const spiralTwist = lerp(0.55, 0.04, smoothstep(0.0, 0.42, t));
-    const asymBias = (rand() - 0.5) * 1.4;
+    const bloomTilt = lerp(0.14, 0.86, Math.pow(t, 0.86));
+    const cupDepth = lerp(0.18, 0.34, Math.sin(t * Math.PI * 0.85));
+    const curlBack = lerp(0.03, 0.20, smoothstep(0.25, 1.0, t));
+    const cornerCurl = lerp(0.01, 0.13, smoothstep(0.30, 1.0, t));
+    const ruffleFreq = lerp(0.8, 1.25, t);
+    const ruffleAmp = lerp(0.004, 0.022, smoothstep(0.35, 1.0, t));
+    const spiralTwist = lerp(0.68, 0.08, smoothstep(0.0, 0.42, t));
+    const asymBias = (rand() - 0.5) * 1.0;
 
     const spec: PetalSpec = {
       index: i,
@@ -486,7 +486,7 @@ export function buildRoseGeometryBuffers(
       seed: rand(),
     };
     petalSpecs.push(spec);
-    petalWeights.push((0.46 + 0.54 * t) * width * height);
+    petalWeights.push((0.60 - 0.10 * t) * width * height);
   }
 
   const totalWeight = petalWeights.reduce((a, b) => a + b, 0);
@@ -508,7 +508,7 @@ export function buildRoseGeometryBuffers(
     const petalCohesiveDelay = ((NUM_PETALS - 1 - pIdx) / (NUM_PETALS - 1)) * 0.78;
 
     // Reserve ~16% of instances on each petal to trace its crisp luminous perimeter contour!
-    const rimCount = Math.max(18, Math.round(count * 0.16));
+    const rimCount = Math.max(16, Math.round(count * 0.14));
     const bodyCount = count - rimCount;
 
     const addPetalInstance = (u: number, v: number, isRim: boolean) => {
