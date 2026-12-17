@@ -39,33 +39,94 @@ const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k
 const fold = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 // ---------------------------------------------------------------- spotlight phrases
+function phraseGraphemes(value) {
+  if (typeof Intl.Segmenter === "function") {
+    return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value)].map((part) => part.segment);
+  }
+  return Array.from(value);
+}
+
+function wrapPhrase(ctx, phrase, maxWidth) {
+  const hasSpaces = /\\s/u.test(phrase.trim());
+  const tokens = hasSpaces ? phrase.trim().split(/\\s+/u) : phraseGraphemes(phrase);
+  const lines = [];
+  let line = "";
+
+  for (const token of tokens) {
+    const pieces = ctx.measureText(token).width <= maxWidth
+      ? [token]
+      : (() => {
+          const out = [];
+          let piece = "";
+          for (const grapheme of phraseGraphemes(token)) {
+            if (piece && ctx.measureText(piece + grapheme).width > maxWidth) {
+              out.push(piece);
+              piece = grapheme;
+            } else piece += grapheme;
+          }
+          if (piece) out.push(piece);
+          return out;
+        })();
+
+    pieces.forEach((piece, index) => {
+      const separator = line && hasSpaces && index === 0 ? " " : "";
+      const candidate = line + separator + piece;
+      if (!line || ctx.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+      } else {
+        lines.push(line);
+        line = piece;
+      }
+    });
+  }
+
+  if (line) lines.push(line);
+  return lines.length ? lines : [phrase];
+}
+
 function phraseTexture(lang) {
-  const fs = 150;
+  const fs = 128;
+  const lineHeight = Math.round(fs * 1.36);
+  const padX = 110, padY = 76, maxTextWidth = 1800;
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");
   ctx.font = `500 ${fs}px ${lang.fontFamily}`;
-  const textW = Math.ceil(ctx.measureText(lang.phrase).width);
-  const padX = 260, H = Math.round(fs * 3.0);
-  c.width = textW + padX * 2; c.height = H;
-  // soft dark backing so the phrase reads over bright petals
-  ctx.filter = "blur(46px)";
-  ctx.fillStyle = "rgba(6, 1, 4, 0.9)";
-  ctx.fillRect(padX * 0.55, H * 0.2, c.width - padX * 1.1, H * 0.6);
+  const lines = wrapPhrase(ctx, lang.phrase, maxTextWidth);
+  const textWidths = lines.map((line) => ctx.measureText(line).width);
+  const textW = Math.ceil(Math.max(...textWidths));
+  const H = lineHeight * lines.length + padY * 2;
+  c.width = textW + padX * 2;
+  c.height = H;
+
+  // A soft backing keeps every line readable against the curved petals.
+  ctx.filter = "blur(42px)";
+  ctx.fillStyle = "rgba(6, 1, 4, 0.88)";
+  ctx.fillRect(padX * 0.45, padY * 0.45, c.width - padX * 0.9, H - padY * 0.9);
   ctx.filter = "none";
   ctx.font = `500 ${fs}px ${lang.fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.direction = lang.rtl ? "rtl" : "ltr";
   ctx.shadowColor = "rgba(255, 70, 135, 1)";
-  ctx.shadowBlur = 34;
+  ctx.shadowBlur = 30;
   ctx.fillStyle = "#fff";
-  ctx.fillText(lang.phrase, c.width / 2, H * 0.53);
-  ctx.shadowBlur = 0;
-  ctx.fillText(lang.phrase, c.width / 2, H * 0.53);
+  lines.forEach((line, index) => {
+    const y = padY + lineHeight * (index + 0.5);
+    ctx.fillText(line, c.width / 2, y);
+    ctx.shadowBlur = 0;
+    ctx.fillText(line, c.width / 2, y);
+    ctx.shadowBlur = 30;
+  });
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  return { tex, aspect: c.width / H, textFrac: textW / c.width, textH: (fs * 1.25) / H };
+  return {
+    tex,
+    aspect: c.width / H,
+    textFrac: textW / c.width,
+    textH: (lineHeight * lines.length) / H,
+  };
 }
 
 // Builds a glowing phrase on a real word of `langIndex`, preferring petals near azimuth `wantAz` (rose-local).
