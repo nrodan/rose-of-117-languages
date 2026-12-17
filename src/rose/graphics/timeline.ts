@@ -8,13 +8,13 @@ export interface PhaseInfo {
   startSec: number;
 }
 
-export const TOTAL_DURATION = 25.0;
+export const TOTAL_DURATION = 5.0;
 
 export const PHASES: PhaseInfo[] = [
   { id: 'bud', label: 'bud', startSec: 0.0 },
-  { id: 'stem', label: 'stem', startSec: 3.0 },
-  { id: 'bloom', label: 'bloom', startSec: 5.5 },
-  { id: 'quote', label: 'quote', startSec: 23.5 },
+  { id: 'stem', label: 'stem', startSec: 0.8 },
+  { id: 'bloom', label: 'bloom', startSec: 1.6 },
+  { id: 'quote', label: 'quote', startSec: 4.25 },
 ];
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -38,34 +38,13 @@ interface CameraKeyframe {
 }
 
 const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  // Act 1: bud (00:00 -> 00:04) - centered frontal establishing shot slowly creeping closer
+  // A compact five-second reveal: gather, stem, opening bloom, then a raised hero view.
   { time: 0.0, pos: new THREE.Vector3(0.0, 0.75, 8.6), target: new THREE.Vector3(0.0, 0.58, 0.0) },
-  { time: 2.2, pos: new THREE.Vector3(0.18, 0.85, 6.4), target: new THREE.Vector3(0.0, 0.55, 0.0) },
-  { time: 3.8, pos: new THREE.Vector3(0.75, 1.35, 5.8), target: new THREE.Vector3(0.0, -0.25, 0.0) },
-
-  // Act 2: stem (00:03 -> 00:05.5) - cranes upward into rising high 3/4 orbital sweep showing stem + leaves cleanly
-  { time: 5.5, pos: new THREE.Vector3(2.85, 4.15, 6.15), target: new THREE.Vector3(0.0, -0.35, 0.0) },
-
-  // Act 3a: bloom unfurling (00:05.5 -> 00:09) - elevated 3/4 overhead angle framing the entire petal-by-petal cascade cleanly
-  { time: 8.8, pos: new THREE.Vector3(1.85, 5.25, 4.55), target: new THREE.Vector3(0.0, 0.18, 0.0) },
-
-  // Act 3b: pull back to a full-rose view instead of diving into individual words
-  { time: 10.3, pos: new THREE.Vector3(-0.55, 4.25, 7.55), target: new THREE.Vector3(0.0, -0.55, 0.0) },
-
-  // Act 3c: a gentle wide orbit around the complete flower
-  { time: 12.2, pos: new THREE.Vector3(-3.15, 3.15, 8.15), target: new THREE.Vector3(0.0, -0.62, 0.0) },
-  { time: 14.3, pos: new THREE.Vector3(3.05, 2.75, 8.45), target: new THREE.Vector3(0.0, -0.62, 0.0) },
-
-  // Act 3d: continue the botanical orbit, keeping the bloom and stem in frame
-  { time: 15.8, pos: new THREE.Vector3(3.85, 1.25, 7.65), target: new THREE.Vector3(0.0, -0.62, 0.0) },
-  { time: 17.5, pos: new THREE.Vector3(2.75, 2.05, 8.45), target: new THREE.Vector3(0.0, -0.55, 0.0) },
-
-  // Act 3e: settle into an elevated frontal botanical portrait
-  { time: 20.4, pos: new THREE.Vector3(2.45, 3.15, 8.35), target: new THREE.Vector3(0.0, -0.65, 0.0) },
-  { time: 23.2, pos: new THREE.Vector3(-0.32, 2.55, 9.15), target: new THREE.Vector3(0.0, -0.85, 0.0) },
-
-  // Act 4: quote settle — elevated 3/4 hero portrait revealing the swirling spiral rose cup, both arched leaves & stem cleanly above quote
-  { time: 25.0, pos: new THREE.Vector3(0.0, 2.45, 9.95), target: new THREE.Vector3(0.0, -0.95, 0.0) },
+  { time: 1.0, pos: new THREE.Vector3(0.18, 0.95, 7.3), target: new THREE.Vector3(0.0, 0.45, 0.0) },
+  { time: 2.0, pos: new THREE.Vector3(2.85, 4.15, 6.15), target: new THREE.Vector3(0.0, -0.35, 0.0) },
+  { time: 3.0, pos: new THREE.Vector3(-3.15, 3.15, 8.15), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 4.0, pos: new THREE.Vector3(3.05, 2.75, 8.45), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 5.0, pos: new THREE.Vector3(0.0, 5.1, 9.8), target: new THREE.Vector3(0.0, -0.65, 0.0) },
 ];
 
 const posCurve = new THREE.CatmullRomCurve3(
@@ -83,7 +62,7 @@ const targetCurve = new THREE.CatmullRomCurve3(
 );
 
 /**
- * Maps elapsed seconds [0..25] to normalized curve parameter u [0..1]
+ * Maps elapsed seconds [0..5] to normalized curve parameter u [0..1]
  * matching the exact keyframe timestamps smoothly.
  */
 function timeToCurveU(elapsed: number): number {
@@ -121,39 +100,33 @@ export function evaluateTimeline(elapsedRaw: number): TimelineSnapshot {
   const progress = elapsed / TOTAL_DURATION;
 
   let activePhase: PhaseId = 'bud';
-  if (elapsed >= 23.5) activePhase = 'quote';
-  else if (elapsed >= 5.5) activePhase = 'bloom';
-  else if (elapsed >= 3.0) activePhase = 'stem';
+  if (elapsed >= 4.25) activePhase = 'quote';
+  else if (elapsed >= 1.6) activePhase = 'bloom';
+  else if (elapsed >= 0.8) activePhase = 'stem';
 
-  // Shader morphing curves
-  // Act 1 (0 -> 4.2s): petals gather from cosmic drift into tight glowing ovoid bud
-  const gatherProgress = 0.12 + 0.88 * quintic(elapsed / 4.25);
+  // Five-second reveal: the words gather first, the stem follows, then the petals
+  // open from the outside inward and settle into the finished rose.
+  const gatherProgress = 0.12 + 0.88 * quintic(elapsed / 1.35);
+  const stemProgress = quintic((elapsed - 0.55) / 1.8);
+  const bloomProgress = quintic((elapsed - 1.45) / 2.8);
 
-  // Act 2 (2.5 -> 5.5s): emerald stem crystallizes downward + leaves & sepals emerge
-  const stemProgress = quintic((elapsed - 2.4) / 3.15);
-
-  // Act 3 (5.35 -> 11.75s): outer-to-inner petal-by-petal outward unfurling
-  const bloomProgress = quintic((elapsed - 5.35) / 6.4);
-
-  // Keep the rose evenly illuminated now that the macro typography pass is removed.
+  // Keep the rose evenly illuminated; there is no macro typography pass.
   const macroDim = 0.0;
 
-  // Counters:
-  // sentences: 0 -> ~20,500 by 4.0s, then climbs to 22,186 by 6.8s and locks
+  // Let the counters finish with the flower rather than stretching the intro.
   let sentenceCount = 0;
-  if (elapsed <= 4.0) {
-    sentenceCount = Math.round(20500 * Math.pow(smoothstep(0.0, 4.0, elapsed), 0.78));
-  } else if (elapsed <= 6.8) {
-    sentenceCount = Math.round(20500 + (22186 - 20500) * smoothstep(4.0, 6.8, elapsed));
+  if (elapsed <= 1.8) {
+    sentenceCount = Math.round(20500 * Math.pow(smoothstep(0.0, 1.8, elapsed), 0.78));
+  } else if (elapsed <= 2.6) {
+    sentenceCount = Math.round(20500 + (22186 - 20500) * smoothstep(1.8, 2.6, elapsed));
   } else {
     sentenceCount = 22186;
   }
 
-  // languages: swiftly counts 1 -> 117 by 2.8s
-  const languageCount = elapsed <= 0.05 ? 1 : Math.min(117, Math.round(1 + 116 * smoothstep(0.05, 2.8, elapsed)));
+  const languageCount = elapsed <= 0.05 ? 1 : Math.min(117, Math.round(1 + 116 * smoothstep(0.05, 1.6, elapsed)));
 
-  // Poetic quote fade-in during Act 4 (23.5s -> 25.0s)
-  const quoteOpacity = smoothstep(23.5, 25.0, elapsed);
+  // The final message appears as the rose finishes opening.
+  const quoteOpacity = smoothstep(4.25, 5.0, elapsed);
 
   return {
     elapsed,
