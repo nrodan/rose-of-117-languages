@@ -109,7 +109,7 @@ body.render #stage { transform: none !important; }
 .caret { display: inline-block; width: 7px; height: 14px; background: var(--ink); vertical-align: -2px; margin-left: 2px; }
 
 /* ---------- live page: fullscreen + explore ---------- */
-body.full #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; transform: none !important; }
+body.full #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; transform: none !important; }
 body.full .viewport { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
 body.full .caption, body.full .term { display: none; }
 
@@ -215,9 +215,11 @@ body:not(.exploring) #replay { display: none; }
 }
 .spot-native { font-size: 24px; line-height: 1.35; margin-top: 4px; color: #ffe3ec; }
 .quote {
-  bottom: max(44px, calc(env(safe-area-inset-bottom) + 28px));
+  bottom: max(68px, calc(env(safe-area-inset-bottom) + 48px));
+  left: 18px; right: 18px; width: auto; max-width: 620px; margin-inline: auto;
   font-size: clamp(21px, 3.8vw, 34px); font-weight: 500;
-  line-height: 1.38; padding: 0 16px; z-index: 3;
+  line-height: 1.32; padding: 0 12px; z-index: 3;
+  text-wrap: balance;
 }
 .track {
   left: 25%; right: 25%;
@@ -271,11 +273,14 @@ body.exploring .track { display: none; }
     margin-top: 6px;
   }
   body.full .quote {
-    left: 16px;
-    right: 16px;
+    left: 18px;
+    right: 18px;
     width: auto;
-    padding: 0 4px;
+    max-width: 560px;
+    padding: 0 8px;
+    bottom: max(68px, calc(env(safe-area-inset-bottom) + 48px));
     font-size: clamp(19px, 5vw, 24px);
     line-height: 1.28;
+    text-wrap: balance;
   }
 }
