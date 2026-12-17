@@ -17,10 +17,10 @@ import { evaluateTimeline, sampleCameraCurve } from "./rose/graphics/timeline";
 import { updateUI, languageName } from "./ui.js";
 
 // ---------------------------------------------------------------- timeline
-// 0 → 5s    the bud gathers, the stem grows, the petals open and the message appears
+// 0 → 7s    the bud gathers, the stem grows, the petals open and the message appears
 // then (live page only) explore mode: orbit, zoom, search any language
-const ROSE_END = 5.0;
-const DURATION = 5.0;
+const ROSE_END = 7.0;
+const DURATION = 7.0;
 
 const QS = new URLSearchParams(location.search);
 const RENDER_MODE = QS.has("render");
@@ -167,7 +167,7 @@ async function init() {
   let lastT = null;
 
   const setFov = (fov) => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
-  const fovAt = (t) => 38 + 6 * smooth(0.2, 4.6, t) + (FULL ? 2 : 0);
+  const fovAt = (t) => 38 + 6 * smooth(0.28, 6.44, t) + (FULL ? 2 : 0);
   // The original close-up distance was tuned for a 688×1248 portrait viewport.
   // On tall phones the horizontal field of view is narrower, so pull the camera back.
   const spotDistance = (spot, fov) => {
@@ -176,7 +176,7 @@ async function init() {
     const fovScale = Math.tan(THREE.MathUtils.degToRad(21)) / Math.tan(THREE.MathUtils.degToRad(fov / 2));
     return spot.frame * aspectScale * fovScale;
   };
-  const roseRotAt = (t) => (t >= 3.2 ? (t - 3.2) * 0.08 : Math.sin(t * 0.4) * 0.02);
+  const roseRotAt = (t) => (t >= 4.48 ? (t - 4.48) * (0.08 / 1.4) : Math.sin(t * (0.4 / 1.4)) * 0.02);
 
   function setUniforms(t, snap) {
     const u = material.uniforms;
