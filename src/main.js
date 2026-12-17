@@ -14,19 +14,14 @@ import { createLanguageTextAtlas } from "./rose/graphics/textAtlas";
 import { buildRoseGeometryBuffers, PART_PETAL } from "./rose/graphics/roseGeometry";
 import { createRoseMaterial } from "./rose/graphics/roseShaders";
 import { evaluateTimeline, sampleCameraCurve } from "./rose/graphics/timeline";
-import { updateUI, buildLog, languageName } from "./ui.js";
+import { updateUI, languageName } from "./ui.js";
 
 // ---------------------------------------------------------------- timeline
-// 0 → 20s    bud, stem, bloom, macro and orbit
-// 20 → 29.7  "read": the camera zooms onto real words on the petals, one language at a time
-// 29.7 → 40  pull back to the full rose, quote, hold
+// 0 → 25s    bud forms, stem grows, flower opens, camera makes a calm full-rose orbit
+// 25 → 30s   final message holds on the finished rose
 // then (live page only) explore mode: orbit, zoom, search any language
-const SPOT_LANGS = ["English", "French", "German", "Russian", "Ukrainian"];
-const SPOT_START = 20.2;
-const SPOT_DUR = 1.9;
-const SPOT_END = SPOT_START + SPOT_LANGS.length * SPOT_DUR;
-const ROSE_END = 20.0; // rose animation is fully settled by here
-const DURATION = 40.0;
+const ROSE_END = 25.0;
+const DURATION = 30.0;
 
 const QS = new URLSearchParams(location.search);
 const RENDER_MODE = QS.has("render");
@@ -167,20 +162,13 @@ async function init() {
   petalMesh.renderOrder = 1;
   roseGroup.add(baseMesh, petalMesh);
 
-  const spots = SPOT_LANGS.map((name, i) => {
-    const s = makeSpot(data.metadata, roseGroup, LANGUAGES.findIndex((l) => l.name === name), 0.9 + i * 1.25);
-    s.start = SPOT_START + i * SPOT_DUR;
-    return s;
-  });
-  buildLog(spots.map((s) => s.lang), SPOT_START, SPOT_DUR, SPOT_END + 0.3);
-
   const desiredPos = new THREE.Vector3(), desiredTarget = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
   const wp = new THREE.Vector3(), wn = new THREE.Vector3();
   let lastT = null;
 
   const setFov = (fov) => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
-  const fovAt = (t) => 30 + 12 * smooth(6.0, 9.0, t) - 8 * smooth(SPOT_END, SPOT_END + 2.5, t) + (FULL ? 4 : 0);
+  const fovAt = (t) => 30 + 12 * smooth(6.0, 9.0, t) + (FULL ? 4 : 0);
   // The original close-up distance was tuned for a 688×1248 portrait viewport.
   // On tall phones the horizontal field of view is narrower, so pull the camera back.
   const spotDistance = (spot, fov) => {
@@ -208,30 +196,11 @@ async function init() {
     roseGroup.updateMatrixWorld(true);
 
     let follow = 5.8; // damping rate
-    let spotInfo = null;
     if (t < ROSE_END) {
       sampleCameraCurve(t, desiredPos, desiredTarget);
-    } else if (t < SPOT_END) {
-      const i = Math.min(spots.length - 1, Math.floor((t - SPOT_START) / SPOT_DUR));
-      const s = spots[Math.max(0, i)];
-      const local = clamp01((t - s.start) / SPOT_DUR);
-      s.mesh.getWorldPosition(wp);
-      wn.copy(s.normal).transformDirection(roseGroup.matrixWorld);
-      const dist = spotDistance(s, fovAt(t)) * (1.12 - 0.2 * smooth(0, 1, local));
-      desiredPos.copy(wp).addScaledVector(wn, dist).add(new THREE.Vector3(0, 0.04, 0));
-      desiredTarget.copy(wp);
-      follow = 3.6;
     } else {
-      sampleCameraCurve(25, desiredPos, desiredTarget);
+      sampleCameraCurve(ROSE_END, desiredPos, desiredTarget);
       follow = 1.7;
-    }
-
-    for (const s of spots) {
-      const a = smooth(s.start - 0.15, s.start + 0.45, t) * (1 - smooth(s.start + SPOT_DUR - 0.35, s.start + SPOT_DUR + 0.05, t));
-      s.mesh.visible = a > 0.001;
-      s.mesh.material.opacity = a;
-      s.mesh.scale.setScalar(0.85 + 0.15 * a);
-      if (a > 0.001 && (!spotInfo || a > spotInfo.alpha)) spotInfo = { ...s.lang, alpha: a };
     }
 
     const dt = lastT === null ? -1 : t - lastT;
@@ -248,7 +217,7 @@ async function init() {
     camera.lookAt(lookAt);
 
     composer.render();
-    updateUI(t, snap, DURATION, { spot: spotInfo, quote: smooth(SPOT_END + 1.0, SPOT_END + 2.4, t) });
+    updateUI(t, snap, DURATION, { spot: null, quote: snap.quoteOpacity });
   }
 
   window.renderAt = renderAt;
@@ -309,7 +278,6 @@ async function init() {
     // settle the scene in its final state, but glide the camera there instead of jumping
     const p0 = camera.position.clone(), l0 = lookAt.clone();
     renderAt(DURATION);
-    for (const s of spots) s.mesh.visible = false;
     camera.position.copy(p0);
     controls.target.copy(l0);
     camera.lookAt(l0);
