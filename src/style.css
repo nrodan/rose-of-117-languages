@@ -236,3 +236,46 @@ body.exploring .track { display: none; }
   body.full .spot { bottom: max(45px, calc(env(safe-area-inset-bottom) + 20px)); }
   body.full .quote { font-size: clamp(19px, 5.1vw, 27px); }
 }
+
+
+/* Phone portrait: keep the language card fully on-screen and readable. */
+@media (max-width: 760px) {
+  body.full .spot {
+    left: 14px;
+    right: 14px;
+    width: auto;
+    max-width: none;
+    translate: none;
+    box-sizing: border-box;
+    bottom: max(42px, calc(env(safe-area-inset-bottom) + 22px));
+    padding: 12px 14px;
+    text-align: center;
+  }
+  body.full .spot-lang,
+  body.full .spot-native {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-wrap: balance;
+  }
+  body.full .spot-lang {
+    font-size: clamp(16px, 4.6vw, 20px);
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  body.full .spot-native {
+    font-size: clamp(16px, 4.5vw, 19px);
+    line-height: 1.35;
+    margin-top: 6px;
+  }
+  body.full .quote {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    padding: 0 4px;
+    font-size: clamp(19px, 5vw, 24px);
+    line-height: 1.28;
+  }
+}
