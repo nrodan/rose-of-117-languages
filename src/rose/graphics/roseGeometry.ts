@@ -394,7 +394,8 @@ export function buildRoseGeometryBuffers(
         pBud.y * 0.7 + (rand() - 0.5) * (pType === PART_PETAL ? 4.8 : 5.5) + (pType === PART_PETAL ? 0.35 : -0.8);
       buf.scatterPosScale[idx * 4 + 2] = Math.sin(angle) * radius * 0.95;
     }
-    buf.scatterPosScale[idx * 4 + 3] = qScale;
+    // Keep longer sentences within the petal silhouette without stretching glyphs.
+    buf.scatterPosScale[idx * 4 + 3] = qScale * Math.min(1, 5.0 / entry.aspect);
 
     buf.budPosAspect[idx * 4] = pBud.x;
     buf.budPosAspect[idx * 4 + 1] = pBud.y;
