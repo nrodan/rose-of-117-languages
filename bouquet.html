@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4e8e8" />
+  <meta name="description" content="Нежный букет роз." />
+  <title>Букет роз</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="bouquet-page">
+  <main class="bouquet-stage">
+    <canvas id="bouquet-canvas" aria-label="Интерактивный объёмный букет роз"></canvas>
+    <div class="bouquet-wordmark" aria-hidden="true">розы</div>
+    <div class="bouquet-bottom">
+      <span class="bouquet-hint">проведи, чтобы рассмотреть</span>
+      <button class="bouquet-reset" id="bouquet-reset" type="button" aria-label="Вернуть букет в исходное положение" title="Вернуть в исходное положение">↺</button>
+    </div>
+    <noscript>Для просмотра букета включи JavaScript.</noscript>
+  </main>
+  <script type="module" src="./src/bouquet.js"></script>
+</body>
+</html>
