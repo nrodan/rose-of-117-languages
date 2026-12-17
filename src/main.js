@@ -308,7 +308,7 @@ async function init() {
   function overview() {
     if (focus) focus.mesh.visible = false;
     focus = null;
-    sampleCameraCurve(25, desiredPos, desiredTarget);
+    sampleCameraCurve(ROSE_END, desiredPos, desiredTarget);
     flyTo(desiredPos, desiredTarget);
   }
 
