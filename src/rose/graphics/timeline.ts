@@ -49,19 +49,19 @@ const CAMERA_KEYFRAMES: CameraKeyframe[] = [
   // Act 3a: bloom unfurling (00:05.5 -> 00:09) - elevated 3/4 overhead angle framing the entire petal-by-petal cascade cleanly
   { time: 8.8, pos: new THREE.Vector3(1.85, 5.25, 4.55), target: new THREE.Vector3(0.0, 0.18, 0.0) },
 
-  // Act 3b: top-down dive into swirling crimson-pink vortex (00:09 -> 00:10.5)
-  { time: 10.3, pos: new THREE.Vector3(-0.28, 3.35, 1.15), target: new THREE.Vector3(0.0, 0.38, 0.0) },
+  // Act 3b: pull back to a full-rose view instead of diving into individual words
+  { time: 10.3, pos: new THREE.Vector3(-0.55, 4.25, 7.55), target: new THREE.Vector3(0.0, -0.55, 0.0) },
 
-  // Act 3c: ultra-macro typography showcase gliding across curved petals (00:10.5 -> 00:14.5)
-  { time: 12.2, pos: new THREE.Vector3(-1.45, 1.78, 1.85), target: new THREE.Vector3(0.05, 0.55, 0.15) },
-  { time: 14.3, pos: new THREE.Vector3(0.95, 1.32, 2.15), target: new THREE.Vector3(0.22, 0.58, 0.22) },
+  // Act 3c: a gentle wide orbit around the complete flower
+  { time: 12.2, pos: new THREE.Vector3(-3.15, 3.15, 8.15), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 14.3, pos: new THREE.Vector3(3.05, 2.75, 8.45), target: new THREE.Vector3(0.0, -0.62, 0.0) },
 
-  // Act 3d: underside & calyx reveal (00:14.5 -> 00:17.5)
-  { time: 15.8, pos: new THREE.Vector3(2.45, -0.85, 3.55), target: new THREE.Vector3(0.0, -0.15, 0.0) },
-  { time: 17.5, pos: new THREE.Vector3(3.65, 0.95, 4.15), target: new THREE.Vector3(0.0, -0.45, 0.0) },
+  // Act 3d: continue the botanical orbit, keeping the bloom and stem in frame
+  { time: 15.8, pos: new THREE.Vector3(3.85, 1.25, 7.65), target: new THREE.Vector3(0.0, -0.62, 0.0) },
+  { time: 17.5, pos: new THREE.Vector3(2.75, 2.05, 8.45), target: new THREE.Vector3(0.0, -0.55, 0.0) },
 
-  // Act 3e: regal hero orbit from high 3/4 to elevated frontal botanical portrait (00:17.5 -> 00:23.5)
-  { time: 20.4, pos: new THREE.Vector3(2.45, 3.15, 7.25), target: new THREE.Vector3(0.0, -0.65, 0.0) },
+  // Act 3e: settle into an elevated frontal botanical portrait
+  { time: 20.4, pos: new THREE.Vector3(2.45, 3.15, 8.35), target: new THREE.Vector3(0.0, -0.65, 0.0) },
   { time: 23.2, pos: new THREE.Vector3(-0.32, 2.55, 9.15), target: new THREE.Vector3(0.0, -0.85, 0.0) },
 
   // Act 4: quote settle — elevated 3/4 hero portrait revealing the swirling spiral rose cup, both arched leaves & stem cleanly above quote
@@ -135,10 +135,8 @@ export function evaluateTimeline(elapsedRaw: number): TimelineSnapshot {
   // Act 3 (5.35 -> 11.75s): outer-to-inner petal-by-petal outward unfurling
   const bloomProgress = quintic((elapsed - 5.35) / 6.4);
 
-  // Macro depth separation peaks during 10.5s -> 14.5s showcase
-  const macroIn = smoothstep(10.0, 11.2, elapsed);
-  const macroOut = 1.0 - smoothstep(14.0, 15.6, elapsed);
-  const macroDim = macroIn * macroOut;
+  // Keep the rose evenly illuminated now that the macro typography pass is removed.
+  const macroDim = 0.0;
 
   // Counters:
   // sentences: 0 -> ~20,500 by 4.0s, then climbs to 22,186 by 6.8s and locks
