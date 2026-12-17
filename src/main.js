@@ -19,14 +19,14 @@ import { updateUI, buildLog } from "./ui.js";
 // ---------------------------------------------------------------- timeline
 // 0 → 20s    bud, stem, bloom, macro and orbit
 // 20 → 29.7  "read": the camera zooms onto real words on the petals, one language at a time
-// 29.7 → 35  pull back to the full rose, quote, hold
+// 29.7 → 40  pull back to the full rose, quote, hold
 // then (live page only) explore mode: orbit, zoom, search any language
-const SPOT_LANGS = ["Tamil", "Hindi", "Korean", "Arabic", "French"];
+const SPOT_LANGS = ["English", "French", "German", "Russian", "Ukrainian"];
 const SPOT_START = 20.2;
 const SPOT_DUR = 1.9;
 const SPOT_END = SPOT_START + SPOT_LANGS.length * SPOT_DUR;
 const ROSE_END = 20.0; // rose animation is fully settled by here
-const DURATION = 35.0;
+const DURATION = 40.0;
 
 const QS = new URLSearchParams(location.search);
 const RENDER_MODE = QS.has("render");
@@ -308,7 +308,7 @@ async function init() {
     sampleCameraCurve(25, desiredPos, desiredTarget);
     flyTo(desiredPos, desiredTarget);
     document.body.classList.add("exploring");
-    ui.q.focus({ preventScroll: true });
+    // Keep the mobile keyboard closed until the viewer chooses to search.
   }
 
   function replay() {
