@@ -47,8 +47,8 @@ function phraseGraphemes(value) {
 }
 
 function wrapPhrase(ctx, phrase, maxWidth) {
-  const hasSpaces = /\\s/u.test(phrase.trim());
-  const tokens = hasSpaces ? phrase.trim().split(/\\s+/u) : phraseGraphemes(phrase);
+  const hasSpaces = /\s/u.test(phrase.trim());
+  const tokens = hasSpaces ? phrase.trim().split(/\s+/u) : phraseGraphemes(phrase);
   const lines = [];
   let line = "";
 
