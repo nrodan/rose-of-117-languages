@@ -17,11 +17,10 @@ import { evaluateTimeline, sampleCameraCurve } from "./rose/graphics/timeline";
 import { updateUI, languageName } from "./ui.js";
 
 // ---------------------------------------------------------------- timeline
-// 0 → 25s    bud forms, stem grows, flower opens, camera makes a calm full-rose orbit
-// 25 → 30s   final message holds on the finished rose
+// 0 → 5s    the bud gathers, the stem grows, the petals open and the message appears
 // then (live page only) explore mode: orbit, zoom, search any language
-const ROSE_END = 25.0;
-const DURATION = 30.0;
+const ROSE_END = 5.0;
+const DURATION = 5.0;
 
 const QS = new URLSearchParams(location.search);
 const RENDER_MODE = QS.has("render");
@@ -168,7 +167,7 @@ async function init() {
   let lastT = null;
 
   const setFov = (fov) => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
-  const fovAt = (t) => 30 + 12 * smooth(6.0, 9.0, t) + (FULL ? 4 : 0);
+  const fovAt = (t) => 38 + 6 * smooth(0.2, 4.6, t) + (FULL ? 2 : 0);
   // The original close-up distance was tuned for a 688×1248 portrait viewport.
   // On tall phones the horizontal field of view is narrower, so pull the camera back.
   const spotDistance = (spot, fov) => {
@@ -177,7 +176,7 @@ async function init() {
     const fovScale = Math.tan(THREE.MathUtils.degToRad(21)) / Math.tan(THREE.MathUtils.degToRad(fov / 2));
     return spot.frame * aspectScale * fovScale;
   };
-  const roseRotAt = (t) => (t >= 16.5 ? (t - 16.5) * 0.068 : Math.sin(t * 0.25) * 0.03);
+  const roseRotAt = (t) => (t >= 3.2 ? (t - 3.2) * 0.08 : Math.sin(t * 0.4) * 0.02);
 
   function setUniforms(t, snap) {
     const u = material.uniforms;
@@ -245,6 +244,7 @@ async function init() {
   };
   fit();
   window.addEventListener("resize", fit);
+  window.visualViewport?.addEventListener("resize", fit);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
@@ -281,7 +281,7 @@ async function init() {
     camera.position.copy(p0);
     controls.target.copy(l0);
     camera.lookAt(l0);
-    sampleCameraCurve(25, desiredPos, desiredTarget);
+    sampleCameraCurve(ROSE_END, desiredPos, desiredTarget);
     flyTo(desiredPos, desiredTarget);
     document.body.classList.add("exploring");
     // Keep the mobile keyboard closed until the viewer chooses to search.
@@ -405,7 +405,6 @@ async function init() {
       } else controls.update();
 
       if (focus) focus.mesh.material.opacity = Math.min(1, focus.mesh.material.opacity + dt * 2.5);
-      quoteFade = Math.max(0, quoteFade - dt * 0.8);
       setFov(fovAt(DURATION));
       composer.render();
       updateUI(DURATION, settledSnap, DURATION, {
