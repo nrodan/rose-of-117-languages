@@ -314,3 +314,40 @@ body.exploring .track { display: none; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Keep the fullscreen glyph optically and geometrically centered in its control. */
+#fs {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0 !important;
+  line-height: 0;
+  flex: 0 0 38px;
+}
+#fs svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+#fs svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 760px) {
+  body.full #fs {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-basis: 36px;
+    padding: 0 !important;
+  }
+  body.full #fs svg { width: 16px; height: 16px; }
+}
