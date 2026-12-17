@@ -35,8 +35,8 @@ async function ensureFontsLoaded(languages: LanguageEntry[]): Promise<void> {
 
   // Also load UI fonts
   loadPromises.push(
-    document.fonts.load('italic 400 32px "Cormorant Garamond"', 'Love has no language').catch(() => undefined),
-    document.fonts.load('400 16px "JetBrains Mono"', '0123456789 bud stem bloom quote').catch(() => undefined)
+    document.fonts.load('italic 400 32px "Cormorant Garamond"', 'мне нравится, что среди стольких людей я встретил именно тебя').catch(() => undefined),
+    document.fonts.load('400 16px "JetBrains Mono"', '0123456789').catch(() => undefined)
   );
 
   const timeout = new Promise<void>((resolve) => setTimeout(resolve, 4500));
@@ -53,7 +53,7 @@ export async function createLanguageTextAtlas(
 
   const maxTex = renderer.capabilities.maxTextureSize || 4096;
   const atlasSize = Math.min(4096, maxTex);
-  const scale = atlasSize / 4096;
+  let scale = atlasSize / 4096;
 
   const canvas = document.createElement('canvas');
   canvas.width = atlasSize;
@@ -66,11 +66,7 @@ export async function createLanguageTextAtlas(
 
   ctx.clearRect(0, 0, atlasSize, atlasSize);
 
-  const fontSize = Math.round(78 * scale);
-  const padX = Math.round(22 * scale);
-  const padY = Math.round(26 * scale);
-  const cellGap = Math.round(16 * scale);
-  const rowHeight = Math.round(142 * scale);
+  let fontSize = 0, padX = 0, padY = 0, cellGap = 0, rowHeight = 0;
 
   // First pass: measure all phrases cleanly with generous ascender/descender padding
   interface MeasuredItem {
@@ -81,24 +77,31 @@ export async function createLanguageTextAtlas(
     cellHeight: number;
   }
 
-  const measured: MeasuredItem[] = [];
-  for (let i = 0; i < LANGUAGES.length; i++) {
-    const lang = LANGUAGES[i];
-    ctx.font = `500 ${fontSize}px ${lang.fontFamily}`;
-    const metrics = ctx.measureText(lang.phrase);
-    const leftB = metrics.actualBoundingBoxLeft ?? 0;
-    const rightB = metrics.actualBoundingBoxRight ?? metrics.width;
-    const textWidth = Math.max(metrics.width, leftB + rightB);
-
-    const cellWidth = Math.ceil(textWidth + padX * 2);
-    const cellHeight = rowHeight;
-    measured.push({
-      index: i,
-      lang,
-      drawWidth: textWidth,
-      cellWidth,
-      cellHeight,
+  // Longer sentences need adaptive packing so all 117 languages fit.
+  let measured: MeasuredItem[] = [];
+  for (let attempt = 0; attempt < 40; attempt++) {
+    fontSize = Math.max(1, Math.round(78 * scale));
+    padX = Math.max(1, Math.round(22 * scale));
+    padY = Math.max(1, Math.round(26 * scale));
+    cellGap = Math.max(1, Math.round(16 * scale));
+    rowHeight = Math.max(2, Math.round(142 * scale));
+    measured = LANGUAGES.map((lang, index) => {
+      ctx.font = `500 ${fontSize}px ${lang.fontFamily}`;
+      const metrics = ctx.measureText(lang.phrase);
+      const textWidth = Math.max(metrics.width, (metrics.actualBoundingBoxLeft ?? 0) + (metrics.actualBoundingBoxRight ?? metrics.width));
+      return { index, lang, drawWidth: textWidth, cellWidth: Math.ceil(textWidth + padX * 2), cellHeight: rowHeight };
     });
+    let x = cellGap, y = cellGap;
+    let fits = true;
+    for (const item of measured) {
+      if (item.cellWidth + cellGap * 2 > atlasSize) { fits = false; break; }
+      if (x + item.cellWidth + cellGap > atlasSize) { x = cellGap; y += rowHeight + cellGap; }
+      if (y + item.cellHeight + cellGap > atlasSize) { fits = false; break; }
+      x += item.cellWidth + cellGap;
+    }
+    if (fits) break;
+    if (attempt === 39) throw new Error('Unable to fit all languages in the text atlas');
+    scale *= 0.9;
   }
 
   // Shelf packing into atlasSize x atlasSize
@@ -113,8 +116,7 @@ export async function createLanguageTextAtlas(
     }
 
     if (cursorY + item.cellHeight + cellGap > atlasSize) {
-      console.warn('Language atlas overflow at item', item.index);
-      break;
+      throw new Error('Language atlas overflow at item ' + item.index);
     }
 
     const x0 = cursorX;
