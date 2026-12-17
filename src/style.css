@@ -71,8 +71,11 @@ body.render #stage { transform: none !important; }
 .quote {
   position: absolute; left: 0; right: 0; bottom: 108px; text-align: center;
   font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 25px; line-height: 1.4;
-  color: #fbeef2; opacity: 0; text-shadow: 0 0 22px rgba(255, 79, 134, 0.35);
+  color: #fbeef2; opacity: 0; text-shadow: 0 1px 12px #07060a, 0 0 22px rgba(255, 79, 134, 0.35);
+  padding: 0 20px; pointer-events: none; font-size: clamp(19px, 3.8vw, 29px);
 }
+
+.quote span { display: inline-block; margin-top: 0.35em; color: #ffb3c9; }
 
 .track { position: absolute; left: 30px; right: 90px; bottom: 22px; height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; }
 .track .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--mint), var(--rose)); border-radius: 2px; }
